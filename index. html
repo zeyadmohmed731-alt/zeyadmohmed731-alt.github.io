@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>زياد محمد عبد الرازق | Ziad Mohamed Abdel Razek</title>
+<meta name="description" content="Ziad Mohamed Abdel Razek - Programming & Technology Enthusiast. زياد محمد عبد الرازق - طالب مهتم بالبرمجة وتكنولوجيا المعلومات.">
+<style>
+:root{--bg:#0f172a;--card:#16213b;--ink:#e8edf7;--mute:#9fb0cf;--acc:#38bdf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;line-height:1.8}
+.wrap{max-width:820px;margin:0 auto;padding:24px 16px 56px}
+header{text-align:center;padding:40px 12px 28px}
+h1{margin:0;font-size:2rem}
+.en-name{direction:ltr;color:var(--acc);font-size:1.25rem;letter-spacing:.5px;margin-top:4px}
+.role{margin-top:14px;color:var(--mute)}
+.loc{margin-top:8px;color:var(--mute);font-size:.95rem}
+section{background:var(--card);border-radius:14px;padding:20px 22px;margin-top:18px}
+h2{margin:0 0 10px;font-size:1.15rem;color:var(--acc)}
+h2 span{color:var(--mute);font-weight:400;font-size:.9rem;margin-inline-start:6px}
+.en{direction:ltr;text-align:left;color:var(--mute);margin-top:8px}
+ul{margin:0;padding-inline-start:20px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
+.tags li{background:#1f2e50;border-radius:999px;padding:2px 14px;direction:ltr;font-size:.95rem}
+.proj{margin-top:14px}
+.proj h3{margin:0;font-size:1rem;direction:ltr;text-align:right}
+.social{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}.social a{background:#1f2e50;color:var(--ink);text-decoration:none;border-radius:999px;padding:6px 18px;direction:ltr;font-size:.95rem;border:1px solid #2c3f6b}.social a:hover{border-color:var(--acc);color:var(--acc)}
+footer{text-align:center;color:var(--mute);font-size:.85rem;margin-top:28px}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+<h1>زياد محمد عبد الرازق</h1>
+<div class="en-name">ZIAD MOHAMED ABDEL RAZEK</div>
+<div class="role">طالب مهتم بالبرمجة وتكنولوجيا المعلومات</div>
+<div class="role" style="direction:ltr;margin-top:0">Programming &amp; Technology Enthusiast</div>
+<div class="loc">مصر | Egypt</div>
+<div class="loc" style="direction:ltr"><a href="tel:+201557349913" style="color:var(--acc);text-decoration:none">&#9742; 01557349913</a></div>
+<div class="social">
+<a href="https://www.tiktok.com/@zeyadmohmedofficial" target="_blank" rel="noopener">TikTok</a>
+<a href="https://www.instagram.com/zeyadmohmedofficail/" target="_blank" rel="noopener">Instagram</a>
+<a href="https://www.facebook.com/zyad.mhmd.78529" target="_blank" rel="noopener">Facebook</a>
+</div>
+</header>
+
+<section><h2>نبذة شخصية<span>Profile</span></h2>
+<p>طالب بالمرحلة الثانوية، لدي اهتمام كبير بالبرمجة والتكنولوجيا الحديثة وتطوير تطبيقات الويب. أسعى إلى تطوير مهاراتي التقنية من خلال التعلم الذاتي وتنفيذ المشروعات العملية، وأهتم بالذكاء الاصطناعي والأتمتة وحل المشكلات.</p>
+<p class="en">High school student passionate about programming, modern technology, and web development. Interested in artificial intelligence, automation, and building practical digital projects.</p></section>
+
+<section><h2>التعليم<span>Education</span></h2>
+<p>طالب بالصف الثاني بكالوريا، مسار الهندسة وعلوم الحاسب، مصر.</p>
+<p class="en">Second-year Baccalaureate student, Engineering &amp; Computer Science track, Egypt.</p></section>
+
+<section><h2>المهارات التقنية<span>Technical Skills</span></h2>
+<ul class="tags"><li>HTML5</li><li>CSS3</li><li>JavaScript</li><li>Python (Beginner)</li><li>Web Development</li><li>Artificial Intelligence Tools</li><li>Basic Automation</li><li>GitHub &amp; Termux</li></ul></section>
+
+<section><h2>المشروعات<span>Projects</span></h2>
+<div class="proj"><h3>1. Solverelzoz - Educational Technology</h3><ul><li>العمل على فكرة منصة تعليمية مساعدة.</li><li>تصميم واجهات ويب وتجربة تقنيات الأتمتة.</li></ul></div>
+<div class="proj"><h3>2. Interactive Web Projects</h3><ul><li>تطوير أفكار ألعاب وتطبيقات تفاعلية باستخدام JavaScript وHTML وCSS.</li></ul></div>
+<div class="proj"><h3>3. AI Content Creation</h3><ul><li>تجربة أدوات الذكاء الاصطناعي في صناعة المحتوى الرقمي.</li></ul></div></section>
+
+<section><h2>المهارات الشخصية<span>Soft Skills</span></h2>
+<ul class="tags"><li>التعلم الذاتي</li><li>التفكير الإبداعي</li><li>حل المشكلات</li><li>إدارة الوقت</li><li>البحث والتطوير</li></ul></section>
+
+<section><h2>اللغات<span>Languages</span></h2>
+<ul><li>العربية: اللغة الأم</li></ul></section>
+
+<section><h2>الهدف المهني<span>Career Objective</span></h2>
+<p>أسعى إلى اكتساب الخبرة العملية وتطوير قدراتي في مجال البرمجة وتكنولوجيا المعلومات، والمشاركة في مشروعات تقنية تساعدني على بناء مستقبل مهني ناجح.</p>
+<p class="en">Seeking opportunities to develop my technical skills, gain practical experience, and contribute to innovative technology projects.</p></section>
+
+<footer>© Ziad Mohamed Abdel Razek</footer>
+</div></body></html>
