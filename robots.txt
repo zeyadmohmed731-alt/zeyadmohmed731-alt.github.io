@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://zeyadmohmed731-alt.github.io/sitemap.xml
