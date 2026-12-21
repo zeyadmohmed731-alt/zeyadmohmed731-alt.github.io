@@ -126,10 +126,13 @@
   }
   /* البذرة: اسم الفريق + أسماء الطلاب + بادئة اختيارية.
      نفس البذرة تعطي نفس البحث دايمًا. */
+  /* البذرة: رقم النسخة اللي الفريق اختاره + رقم المشروع.
+     النسخة 3 من مشروع معين هي دايمًا نفس البحث، مهما كانت أسماء الفريق،
+     فالمدرس يقدر يوزّع أرقام مختلفة على فرق المدرسة ويعرف إن الورق مختلف. */
   function seedOf(c) {
-    var parts = [String((c.team || {}).name || '')];
-    (c.students || []).forEach(function (s) { parts.push(String(s.name || '') + '#' + s.angle); });
-    parts.push(String(window.__seedExtra || ''));
+    var v = parseInt((c.team || {}).variant, 10) || 1;
+    var pid = (c.research && c.research.id) || (c.project || {}).id || '';
+    var parts = ['v' + v, pid, String(window.__seedExtra || '')];
     return hashStr(parts.join('|'));
   }
 

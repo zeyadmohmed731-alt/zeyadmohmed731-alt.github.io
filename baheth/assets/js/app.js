@@ -54,7 +54,7 @@
   function blank() {
     return {
       step: 'hero', track: null, spec: null, subject: null, project: null,
-      team: { name: '', school: '', admin: '', teacher: '', start: todayISO(), deadline: addDays(todayISO(), 42) },
+      team: { name: '', school: '', admin: '', teacher: '', start: todayISO(), deadline: addDays(todayISO(), 42), variant: 1 },
       students: [ { name: '', angle: 0 }, { name: '', angle: 1 }, { name: '', angle: 2 }, { name: '', angle: 3 } ]
     };
   }
@@ -205,6 +205,12 @@
           fld('team.start', 'تاريخ بدء المشروع', '', tm.start, 'date') +
           fld('team.deadline', 'الموعد النهائي للتسليم', '', tm.deadline, 'date') +
         '</div>' +
+        '<div class="fld"><label>نسخة البحث <span>رقم من 1 لـ 5</span></label>' +
+          '<div class="chip-row">' + [1, 2, 3, 4, 5].map(function (n) {
+            return '<button class="chip' + ((tm.variant || 1) === n ? ' on' : '') + '" data-act="variant" data-val="' + n + '">' + n + '</button>';
+          }).join('') + '</div>' +
+          '<div class="hint">كل رقم بيدي بحث مختلف لنفس المشروع. اختار رقم مختلف لكل فريق في المدرسة عشان الورق ما يتكررش.</div>' +
+        '</div>' +
         '<div class="fld"><label>عدد أعضاء الفريق <span>من 3 لـ 5</span></label>' +
           '<div class="chip-row">' + [3, 4, 5].map(function (n) {
             return '<button class="chip' + (state.students.length === n ? ' on' : '') + '" data-act="size" data-val="' + n + '">' + n + ' طلاب</button>';
@@ -303,6 +309,10 @@
     else if (act === 'subject') { state.subject = val; state.project = null; go('project'); }
     else if (act === 'project') { state.project = val; go('team'); }
     else if (act === 'soon') { toast('البحث الكامل للمشروع ده لسه بيتكتب'); }
+    else if (act === 'variant') {
+      state.team.variant = parseInt(val, 10) || 1;
+      save(); render();
+    }
     else if (act === 'size') {
       var n = parseInt(val, 10);
       while (state.students.length < n) state.students.push({ name: '', angle: state.students.length % 5 });
@@ -383,10 +393,11 @@
     if (demo === 'team') state.step = 'team';
     if (demo === 'students') state.step = 'students';
     if (q.get('p')) state.project = q.get('p');
+    if (q.get('v')) state.team.variant = parseInt(q.get('v'), 10) || 1;
     if (q.get('n')) state.students = state.students.slice(0, parseInt(q.get('n'), 10) || 4);
     if (demo === 'form' || demo === 'result' || demo === 'form-ar') state.step = 'result';
   }
-  try { window.__seedExtra = new URLSearchParams(location.search).get('v') || ''; } catch (e) { window.__seedExtra = ''; }
+  try { window.__seedExtra = ''; } catch (e) { window.__seedExtra = ''; }
   function boot() {
     render();
     window.__state = state;
