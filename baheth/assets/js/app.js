@@ -392,7 +392,16 @@
     if (demo === 'projects') state.step = 'project';
     if (demo === 'team') state.step = 'team';
     if (demo === 'students') state.step = 'students';
-    if (q.get('p')) state.project = q.get('p');
+    if (q.get('p')) {
+      state.project = q.get('p');
+      /* لو المشروع مش من المادة الافتراضية، نلاقي مادته الحقيقية */
+      var allSub = (window.PROJECTS || {}).subjects || {};
+      Object.keys(allSub).forEach(function (k) {
+        (allSub[k].projects || []).forEach(function (pr) {
+          if (pr.id === state.project) state.subject = k;
+        });
+      });
+    }
     if (q.get('v')) state.team.variant = parseInt(q.get('v'), 10) || 1;
     if (q.get('n')) state.students = state.students.slice(0, parseInt(q.get('n'), 10) || 4);
     if (demo === 'form' || demo === 'result' || demo === 'form-ar') state.step = 'result';
