@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<title>بحث البكالوريا — ورقة المشروع البحثي جاهزة</title>
+<meta name="description" content="اختار مسارك وتخصصك ومادتك ومشروعك، واطلع ورقة المرحلة الأولى من نموذج الوزارة مكمّلة وجاهزة للطباعة.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="bar" id="bar" hidden>
+    <button class="bar-btn" id="backBtn" type="button" aria-label="رجوع">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="bar-mid">
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <div class="bar-label" id="barLabel"></div>
+    </div>
+    <button class="bar-btn ghost" id="homeBtn" type="button" aria-label="البداية">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+    </button>
+  </header>
+  <main id="screen" class="screen"></main>
+  <div class="toast" id="toast" hidden></div>
+</div>
+<script src="data/projects.js"></script>
+<script src="data/research.js"></script>
+<script src="assets/js/doc.js"></script>
+<script src="assets/js/sample-data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
