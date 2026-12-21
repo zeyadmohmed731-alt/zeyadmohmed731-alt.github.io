@@ -132,6 +132,21 @@
     parts.push(String(window.__seedExtra || ''));
     return hashStr(parts.join('|'));
   }
+
+  /* خلط الفقرات: بناخد الفقرة الأولى من نسخة والثانية من نسخة تانية،
+     فالمقدمة الواحدة بتتولد من تركيبات أكتر من عدد النسخ المكتوبة */
+  function mixParas(variants, slot) {
+    var maxLen = 0;
+    variants.forEach(function (v) { if (v && v.length > maxLen) maxLen = v.length; });
+    var out = [];
+    for (var i = 0; i < maxLen; i++) {
+      var cand = variants.filter(function (v) { return v && v.length > i; });
+      if (!cand.length) continue;
+      out.push(cand[slot(cand.length)][i]);
+    }
+    return out;
+  }
+
   function resolveVariants(R, seed, c) {
     /* اختيار بالبذرة لكن بنظام العدّ المختلط: كل خانة لها عدد اختيارات،
        والبذرة تتحول إلى رقم في هذا النظام. النتيجة: بذرتان مختلفتان
