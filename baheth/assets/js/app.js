@@ -53,6 +53,7 @@
 
   /* ---------- تحميل ملف مشروع واحد عند فتحه ---------- */
   var __chunkLoaded = {};
+  function hasDoc(pid) { return !!(window.RESEARCH_MANIFEST || {})[pid]; }
   function loadProject(pid) {
     return new Promise(function (resolve, reject) {
       if ((window.RESEARCH || {})[pid]) return resolve(true);
@@ -176,8 +177,7 @@
 
   function vProject() {
     var sj = subject();
-    var R = window.RESEARCH || {};
-    var ready = sj.projects.filter(function (p) { return R[p.id]; }).length;
+    var ready = sj.projects.filter(function (p) { return hasDoc(p.id); }).length;
     var head = '<div class="head"><div class="kicker">الخطوة 4 · ' + esc(sj.name) + '</div>' +
       '<h2>اختاروا مشروعكم</h2>' +
       '<p>' + (ready ? 'المشاريع المعلَّمة «بحث كامل» بتطلع بحث جاهز للطباعة. الباقي لسه بيتكتب.' :
@@ -190,7 +190,7 @@
         '<button class="btn primary" data-act="subject">مادة تانية</button></div>';
     }
     return head + '<div class="list">' + sj.projects.map(function (p, i) {
-      var isReady = !!R[p.id];
+      var isReady = hasDoc(p.id);
       return '<button class="card" data-act="' + (isReady ? 'project' : 'soon') + '" data-val="' + p.id + '"' +
         (isReady ? '' : ' aria-disabled="true"') + '>' +
         '<span class="badge' + (i % 2 ? ' amber' : '') + '">' + (i + 1) + '</span>' +
@@ -345,7 +345,11 @@
     else if (act === 'track') { state.track = val; state.spec = null; state.subject = null; state.project = null; go('spec'); }
     else if (act === 'spec') { state.spec = val; state.subject = null; state.project = null; go('subject'); }
     else if (act === 'subject') { state.subject = val; state.project = null; go('project'); }
-    else if (act === 'project') { state.project = val; go('team'); }
+    else if (act === 'project') {
+      state.project = val;
+      loadProject(val).catch(function () {});
+      go('team');
+    }
     else if (act === 'soon') { toast('البحث الكامل للمشروع ده لسه بيتكتب'); }
     else if (act === 'variant') {
       state.team.variant = parseInt(val, 10) || 1;
