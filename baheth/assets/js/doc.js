@@ -13,10 +13,15 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
+  function arDigits(str) {
+    return String(str).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+c); });
+  }
   function d(iso) {
     if (!iso) return '........';
     var p = String(iso).split('-');
-    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso;
+    if (p.length !== 3) return arDigits(iso);
+    var dd = ('0' + p[2]).slice(-2), mm = ('0' + p[1]).slice(-2);
+    return arDigits(dd + '/' + mm + '/' + p[0]);
   }
 
   /* ---------- blocks ---------- */

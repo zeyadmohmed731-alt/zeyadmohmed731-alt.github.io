@@ -64,6 +64,8 @@ function bootChecks() {
   var DATES=['2026-12-08','2026-12-22','2027-01-11','2027-02-10','2027-02-22','2027-03-16'];
   function j(k,d){ try { return JSON.parse(localStorage.getItem(k)||'null')||d; } catch(e){ return d; } }
   function w(k,v){ try { localStorage.setItem(k,JSON.stringify(v)); } catch(e){} }
+  function arDigits(str){ return String(str).replace(/[0-9]/g,function(c){ return '٠١٢٣٤٥٦٧٨٩'.charAt(+c); }); }
+  function fmtDate(iso){ var p=String(iso||'').split('-'); if(p.length!==3) return arDigits(iso||''); return arDigits(('0'+p[2]).slice(-2)+'/'+('0'+p[1]).slice(-2)+'/'+p[0]); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   var st=j(STATE_KEY,null), cells=j(CELLS_KEY,{}), sess=j(SESS_KEY,{}), blanks=j(BLANK_KEY,{});
   var out=document.getElementById('checks');
@@ -160,7 +162,7 @@ function bootChecks() {
   var sh=document.getElementById('sess');
   sh.innerHTML=DATES.map(function(dt,i){
     var s=sess[i]||{};
-    return '<div class="sc"><div class="d">الجلسة '+(i+1)+' — '+dt+'</div>'+
+    return '<div class="sc"><div class="d">الجلسة '+arDigits(i+1)+' — '+fmtDate(dt)+'</div>'+
       '<label>ما تم تنفيذه</label><textarea data-s="'+i+'.done">'+esc(s.done||'')+'</textarea>'+
       '<label>ملاحظات المعلم</label><textarea data-s="'+i+'.notes">'+esc(s.notes||'')+'</textarea>'+
       '<label>مهام الجلسة القادمة</label><input type="text" data-s="'+i+'.next" value="'+esc(s.next||'')+'">'+

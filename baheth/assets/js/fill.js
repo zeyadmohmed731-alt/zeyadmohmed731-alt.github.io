@@ -123,13 +123,21 @@
     try { o = JSON.parse(localStorage.getItem(SESS_KEY) || '{}') || {}; } catch (e) { o = {}; }
     return o;
   }
+  function arDigits(str) {
+    return String(str).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+c); });
+  }
+  function fmtDate(iso) {
+    var p = String(iso || '').split('-');
+    if (p.length !== 3) return arDigits(iso || '');
+    return arDigits(('0' + p[2]).slice(-2) + '/' + ('0' + p[1]).slice(-2) + '/' + p[0]);
+  }
   function esc2(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function sessionsSheet() {
     var S = loadSessions();
     var rows = SESS_DATES.map(function (dt, i) {
       var r = S[i] || {};
-      return '<tr><td>' + (i + 1) + '</td><td>' + esc2(r.date || dt) + '</td>' +
+      return '<tr><td>' + arDigits(i + 1) + '</td><td>' + esc2(fmtDate(r.date || dt)) + '</td>' +
         '<td>' + esc2(r.done || '') + '</td><td>' + esc2(r.notes || '') + '</td>' +
         '<td>' + esc2(r.next || '') + '</td><td class="blank"></td></tr>';
     }).join('');
