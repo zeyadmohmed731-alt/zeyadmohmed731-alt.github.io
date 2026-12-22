@@ -383,9 +383,81 @@
     return '<div class="sheet-slot"><article class="sheet ' + (cls || '') + '">' + inner + '</article></div>';
   }
 
+  /* ---------- نسخ مكتوبة بالكامل (وارد من الطالب) ---------- */
+  function docTable(rows) {
+    if (!rows || !rows.length) return '';
+    var head = rows[0], body = rows.slice(1);
+    var th = head.map(function (c) { return '<th>' + e(c) + '</th>'; }).join('');
+    var tr = body.map(function (r) {
+      return '<tr>' + r.map(function (c) {
+        return c ? '<td>' + e(c) + '</td>' : '<td class="blank"></td>';
+      }).join('') + '</tr>';
+    }).join('');
+    return '<table class="d-table"><thead><tr>' + th + '</tr></thead><tbody>' + tr + '</tbody></table>';
+  }
+  function docBlocks(doc, B, toc) {
+    var n = 0, started = false, i = 0;
+    while (i < doc.length) {
+      var b = doc[i];
+      if (!started) {
+        if (b.t !== 'h1') { i++; continue; }
+        started = true;
+        B.push({ html: '<p class="d-p"><b>' + e(b.x) + '</b></p>', kind: 'p' });
+        i++; continue;
+      }
+      if (b.t === 'h1') {
+        n++; toc.push({ n: n, title: b.x, id: 'dv' + n });
+        B.push({ html: h1(n, b.x, 'dv' + n), kind: 'h1', id: 'dv' + n });
+      } else if (b.t === 'h2') {
+        B.push({ html: h2s(b.x), kind: 'h2' });
+      } else if (b.t === 'li') {
+        var items = [];
+        while (i < doc.length && doc[i].t === 'li') { items.push(doc[i].x); i++; }
+        B.push({ html: ul(items), kind: 'list' });
+        continue;
+      } else if (b.t === 'table') {
+        B.push({ html: docTable(b.rows), kind: 'table' });
+      } else {
+        B.push({ html: p(b.x), kind: 'p' });
+      }
+      i++;
+    }
+    return n;
+  }
+  function renderDocVariant(ctx, R, doc) {
+    var B = [], toc = [];
+    docBlocks(doc, B, toc);
+    var heights = measure(B);
+    var pages = packBest(B, heights);
+    var pageOf = {};
+    pages.forEach(function (pg, pi) {
+      pg.forEach(function (bi) { if (B[bi].id && pageOf[B[bi].id] == null) pageOf[B[bi].id] = pi + 1; });
+    });
+    var total = pages.length + 1;
+    var out = [sheet(cover(ctx), 'cover-sheet')];
+    var tocHtml = '<div class="run"><span>' + e(ctx.team.name || '') + '</span><span>فهرس المحتويات</span></div>' +
+      '<h2 class="d-h1 toc-h">فهرس المحتويات</h2><div class="toc">' +
+      toc.map(function (t) {
+        return '<div class="toc-row"><span class="toc-t"><b>' + t.n + '.</b> ' + e(t.title) + '</span>' +
+          '<span class="toc-d"></span><span class="toc-p">' + (pageOf[t.id] ? pageOf[t.id] + 1 : '') + '</span></div>';
+      }).join('') + '</div>';
+    out.push(sheet(tocHtml + '<div class="run-foot">صفحة 1 من ' + total + '</div>', 'toc-sheet'));
+    pages.forEach(function (pg, pi) {
+      var body = pg.map(function (bi) { return B[bi].html; }).join('');
+      var head = '<div class="run"><span>' + e(ctx.team.name || '') + '</span><span>' + e(R.title) + '</span></div>';
+      var foot = '<div class="run-foot">صفحة ' + (pi + 2) + ' من ' + total + '</div>';
+      out.push(sheet(head + '<div class="dbody">' + body + '</div>' + foot));
+    });
+    window.__docPages = out.length;
+    window.__variantKey = 'doc' + (parseInt((ctx.team || {}).variant, 10) || 1);
+    return out.join('');
+  }
+
   window.renderResearch = function (ctx) {
     var R = ctx.research;
     if (!R) return '';
+    var __vi = parseInt((ctx.team || {}).variant, 10) || 1;
+    if (R.docs && R.docs.length && __vi >= 2 && R.docs[__vi - 2]) return renderDocVariant(ctx, R, R.docs[__vi - 2]);
     var ALL = window.RESEARCH._defaults || {};
     ctx.def = ALL[ctx.subjectKey || ctx.subject.id] || {};
     var built = blocks(ctx);

@@ -205,8 +205,8 @@
           fld('team.start', 'تاريخ بدء المشروع', '', tm.start, 'date') +
           fld('team.deadline', 'الموعد النهائي للتسليم', '', tm.deadline, 'date') +
         '</div>' +
-        '<div class="fld"><label>نسخة البحث <span>رقم من 1 لـ 5</span></label>' +
-          '<div class="chip-row">' + [1, 2, 3, 4, 5].map(function (n) {
+        '<div class="fld"><label>نسخة البحث <span>رقم من 1 لـ 6</span></label>' +
+          '<div class="chip-row">' + [1, 2, 3, 4, 5, 6].map(function (n) {
             return '<button class="chip' + ((tm.variant || 1) === n ? ' on' : '') + '" data-act="variant" data-val="' + n + '">' + n + '</button>';
           }).join('') + '</div>' +
           '<div class="hint">كل رقم بيدي بحث مختلف لنفس المشروع. اختار رقم مختلف لكل فريق في المدرسة عشان الورق ما يتكررش.</div>' +
