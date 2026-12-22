@@ -14,9 +14,13 @@
   }
   function get(k) {
     var s = load();
-    return (s[docKey] && s[docKey][k]) || '';
+    var v = s[docKey] ? s[docKey][k] : '';
+    if (v == null || v === 'undefined' || v === 'null') return '';
+    return String(v);
   }
   function set(k, v) {
+    v = (v == null) ? '' : String(v);
+    if (v === 'undefined' || v === 'null') v = '';
     var s = load();
     if (!s[docKey]) s[docKey] = {};
     if (v === '') delete s[docKey][k]; else s[docKey][k] = v;
