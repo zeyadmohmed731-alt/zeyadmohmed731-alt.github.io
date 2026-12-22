@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المراجعة والتسليم — بحث البكالوريا</title>
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .rv{max-width:720px;margin:0 auto;padding:16px 14px 60px}
+  .rv h1{font-size:20px;margin:8px 0 4px}
+  .rv h2{font-size:17px;margin:26px 0 8px;color:#1F4E79}
+  .rv p.sub{color:#5b6472;font-size:13.5px;margin:0 0 14px;line-height:1.7}
+  .chk{border:1px solid #dfe5ec;border-radius:14px;overflow:hidden;background:#fff}
+  .chk-row{display:flex;gap:10px;padding:11px 12px;border-bottom:1px solid #eef1f5;align-items:flex-start}
+  .chk-row:last-child{border-bottom:0}
+  .chk-ic{flex:0 0 22px;font-size:16px;line-height:1.4}
+  .chk-tx{flex:1;font-size:13.5px;line-height:1.6}
+  .chk-tx b{display:block;font-size:14px}
+  .chk-tx span{color:#5b6472}
+  .ok{color:#1a7f4b}.no{color:#b3261e}.warn{color:#9a6a00}
+  .sess{display:flex;flex-direction:column;gap:12px}
+  .sc{border:1px solid #dfe5ec;border-radius:14px;padding:12px;background:#fff}
+  .sc .d{font-weight:700;color:#1F4E79;font-size:14px;margin-bottom:8px}
+  .sc label{display:block;font-size:12.5px;color:#5b6472;margin:8px 0 4px}
+  .sc textarea,.sc input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:9px 10px;border:1px solid #cfd7e2;border-radius:10px;background:#fffdf7;min-height:44px}
+  .sc textarea{min-height:64px;resize:vertical}
+  .bk{display:flex;gap:10px;flex-wrap:wrap}
+  .bk .btn{flex:1;min-width:150px}
+  .note{background:#fff8e6;border:1px solid #ecd9a0;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7;color:#6b5a2a}
+  .tblrow{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #eef1f5;font-size:13px}
+  .tblrow:last-child{border-bottom:0}
+  .tblrow .nm{flex:1;color:#111!important}
+  .chk-tx b{color:#111!important}
+  .chk-tx span{color:#5b6472!important}
+  .chk-row{color:#111}
+  .tblrow label{font-size:12px;color:#5b6472;display:flex;gap:6px;align-items:center}
+</style>
+</head>
+<body>
+<div class="bar"><b>المراجعة والتسليم</b><span><a class="bar-btn" href="index.html" style="text-decoration:none">رجوع</a></span></div>
+<div class="rv">
+  <h1>هل البحث جاهز للتسليم؟</h1>
+  <p class="sub">الصفحة دي بتقرا البحث اللي عندك في المتصفح وبتقولك كل بند جاهز ولا ناقص. دي مراجعة ذاتية من الموقع، مش اعتماد رسمي من الوزارة ولا من المدرسة.</p>
+
+  <h2>1) فحص الجاهزية</h2>
+  <div class="chk" id="checks"><div class="chk-row"><div class="chk-ic">…</div><div class="chk-tx">جاري الفحص</div></div></div>
+
+  <h2>2) سجل الجلسات الست</h2>
+  <p class="sub">ست جلسات متابعة موثقة. اللي تكتبه هنا بيتحفظ في المتصفح وبيطلع في آخر البحث عند حفظ PDF.</p>
+  <div class="sess" id="sess"></div>
+
+  <h2>3) تصدير البحث</h2>
+  <p class="sub">الحفظ بيطلع البحث كامل: الغلاف ببيانات الفريق، البحث، الجداول بالأرقام اللي كتبتوها، وملحق الجلسات الست.</p>
+  <div class="bk"><button class="btn primary" id="prBtn" type="button">حفظ PDF كامل</button></div>
+</div>
+
+<script src="data/projects.js"></script>
+<script src="data/research.js"></script>
+<script src="assets/js/doc.js"></script>
+<script>
+(function () {
+  var STATE_KEY='bk_state_v1', CELLS_KEY='bk_cells_v1', SESS_KEY='bk_sessions_v1', BLANK_KEY='bk_blanks_v1';
+  var DATES=['2026-12-08','2026-12-22','2027-01-11','2027-02-10','2027-02-22','2027-03-16'];
+  function j(k,d){ try { return JSON.parse(localStorage.getItem(k)||'null')||d; } catch(e){ return d; } }
+  function w(k,v){ try { localStorage.setItem(k,JSON.stringify(v)); } catch(e){} }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  var st=j(STATE_KEY,null), cells=j(CELLS_KEY,{}), sess=j(SESS_KEY,{}), blanks=j(BLANK_KEY,{});
+  var out=document.getElementById('checks');
+  if(!st || !st.project){ out.innerHTML='<div class="chk-row"><div class="chk-ic no">✗</div><div class="chk-tx"><b>مفيش مشروع محفوظ</b><span>افتح الموقع واختار المشروع وكمّل بيانات الفريق الأول.</span></div></div>'; return; }
+  var docKey=st.project+'|'+((st.team&&st.team.variant)||1);
+  var R=(window.RESEARCH||{})[st.project];
+  var P=window.PROJECTS||{}, subj=(P.subjects||{})[st.subject]||{}, proj=null;
+  (subj.projects||[]).forEach(function(p){ if(p.id===st.project) proj=p; });
+
+  /* render the actual document offscreen */
+  var host=document.createElement('div');
+  host.style.cssText='position:absolute;left:-99999px;top:0;width:794px';
+  document.body.appendChild(host);
+  var track=(P.tracks||[])[0]||{name:'—'}, spec=(track.specs||[])[0]||{name:'—'};
+  try{
+    host.innerHTML=window.renderResearch({research:R,team:st.team,students:st.students,subject:subj,subjectKey:st.subject,track:track,spec:spec});
+  }catch(e){ host.innerHTML=''; }
+
+  /* word count: body text only, cover + TOC + references + contribution log excluded */
+  var words=0;
+  var bodies=host.querySelectorAll('.dbody');
+  for(var i=0;i<bodies.length;i++){
+    var cl=bodies[i].cloneNode(true);
+    var drop=cl.querySelectorAll('.d-src, table.log, .d-sigs, .d-sign');
+    for(var d=0;d<drop.length;d++) drop[d].parentNode.removeChild(drop[d]);
+    var t=(cl.textContent||'').replace(/[\u064B-\u0652]/g,' ').replace(/[^\u0600-\u06FFA-Za-z0-9%]+/g,' ').trim();
+    if(t) words+=t.split(/\s+/).length;
+  }
+
+  /* tables */
+  var tables=[], tEls=host.querySelectorAll('.d-table');
+  for(var ti=0;ti<tEls.length;ti++){
+    if(tEls[ti].classList.contains('log')) continue;
+    var cap=tEls[ti].querySelector('caption');
+    var rows=tEls[ti].querySelectorAll('tbody tr');
+    var total=0, filled=0;
+    for(var r=0;r<rows.length;r++){
+      var cs=rows[r].children;
+      for(var c=1;c<cs.length;c++){
+        total++;
+        var k='t'+ti+'.r'+r+'.c'+c;
+        if(cells[docKey] && cells[docKey][k] && String(cells[docKey][k]).trim()) filled++;
+      }
+    }
+    tables.push({ti:ti, cap:(cap?cap.textContent:('جدول '+(ti+1))), total:total, filled:filled});
+  }
+  var srcCount=host.querySelectorAll('.d-src .src').length;
+
+  /* cover fields */
+  var tm=st.team||{}, missing=[];
+  if(!tm.name) missing.push('اسم المجموعة');
+  if(!tm.school) missing.push('المدرسة');
+  if(!tm.admin) missing.push('المحافظة/الإدارة');
+  if(!tm.teacher) missing.push('المعلم');
+  if(!tm.start) missing.push('تاريخ البدء');
+  if(!tm.deadline) missing.push('تاريخ التسليم');
+  (st.students||[]).forEach(function(s,i){ if(!s.name || !String(s.name).trim()) missing.push('اسم الطالب '+(i+1)); });
+
+  var sessDone=0;
+  for(var si=0;si<6;si++){ if(sess[si] && sess[si].done && String(sess[si].done).trim()) sessDone++; }
+
+  var rowsHtml='';
+  function row(ok,title,detail,cls){
+    return '<div class="chk-row"><div class="chk-ic '+(cls||(ok?'ok':'no'))+'">'+(ok?'✓':'✗')+'</div>'+
+      '<div class="chk-tx"><b>'+title+'</b><span>'+detail+'</span></div></div>';
+  }
+  var inRange = words>=3000 && words<=5000;
+  rowsHtml+=row(inRange,'عدد الكلمات: '+words,
+    'المدى المطلوب 3,000 إلى 5,000 كلمة. المحسوب: متن البحث فقط (من الملخص إلى الخاتمة). غير محسوب: الغلاف، الفهرس، قائمة المصادر، سجل المساهمة، وملحق الجلسات.'+(inRange?'':' — عدّل أو وسّع بالنص بتاعكم.'),
+    inRange?'ok':'warn');
+  rowsHtml+=row(missing.length===0,'بيانات الغلاف', missing.length? ('ناقص: '+missing.join('، ')) : 'كل خانات الغلاف مكتملة (المجموعة، المدرسة، الإدارة، المعلم، التاريخان، أسماء الطلاب وأرقام الجلوس).');
+  rowsHtml+=row(srcCount>0,'قائمة المصادر', srcCount? (srcCount+' مرجعًا في قائمة المصادر.') : 'مفيش قائمة مصادر في البحث.');
+  rowsHtml+=row(sessDone===6,'سجل الجلسات الست', sessDone+' من 6 جلسات موثقة.', sessDone===6?'ok':'warn');
+  out.innerHTML=rowsHtml+'<div class="chk-row"><div class="chk-ic">·</div><div class="chk-tx"><b>جداول النتائج</b><span>كل جدول: الخانات المملوءة من الإجمالي. علّم «تُركت فارغة عن قصد» لو الجدول مش هيتعبأ.</span></div></div>';
+
+  var tw=document.createElement('div'); tw.className='chk';
+  tw.innerHTML=tables.map(function(t){
+    var marked=!!(blanks[docKey]&&blanks[docKey][t.ti]);
+    var ok=t.filled>0||marked;
+    return '<div class="tblrow"><div class="chk-ic '+(ok?'ok':'no')+'">'+(ok?'✓':'✗')+'</div>'+
+      '<div class="nm">'+esc(t.cap)+' <span style="color:#5b6472">('+t.filled+'/'+t.total+')</span></div>'+
+      '<label><input type="checkbox" data-blank="'+t.ti+'"'+(marked?' checked':'')+'> فارغة عن قصد</label></div>';
+  }).join('')||'<div class="tblrow">مفيش جداول في البحث.</div>';
+  out.appendChild(tw);
+  tw.addEventListener('change',function(e){
+    var cb=e.target.closest('[data-blank]'); if(!cb) return;
+    blanks[docKey]=blanks[docKey]||{};
+    if(cb.checked) blanks[docKey][cb.getAttribute('data-blank')]=true;
+    else delete blanks[docKey][cb.getAttribute('data-blank')];
+    w(BLANK_KEY,blanks);
+  });
+
+  /* sessions editor */
+  var sh=document.getElementById('sess');
+  sh.innerHTML=DATES.map(function(dt,i){
+    var s=sess[i]||{};
+    return '<div class="sc"><div class="d">الجلسة '+(i+1)+' — '+dt+'</div>'+
+      '<label>ما تم تنفيذه</label><textarea data-s="'+i+'.done">'+esc(s.done||'')+'</textarea>'+
+      '<label>ملاحظات المعلم</label><textarea data-s="'+i+'.notes">'+esc(s.notes||'')+'</textarea>'+
+      '<label>مهام الجلسة القادمة</label><input type="text" data-s="'+i+'.next" value="'+esc(s.next||'')+'">'+
+      '</div>';
+  }).join('');
+  sh.addEventListener('input',function(e){
+    var el=e.target.closest('[data-s]'); if(!el) return;
+    var parts=el.getAttribute('data-s').split('.'), i=+parts[0], f=parts[1];
+    sess[i]=sess[i]||{}; sess[i].date=DATES[i]; sess[i][f]=el.value;
+    w(SESS_KEY,sess);
+  });
+
+  document.getElementById('prBtn').addEventListener('click',function(){
+    if(!confirm('هيتم فتح نافذة الطباعة. اختار «Save as PDF» وحجم الورق A4 والهوامش None. نكمل؟')) return;
+    location.href='index.html?print=1';
+  });
+})();
+</script>
+</body>
+</html>

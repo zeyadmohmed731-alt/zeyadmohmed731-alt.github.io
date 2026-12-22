@@ -49,7 +49,7 @@
     var R = c.research, tm = c.team;
     var members = c.students.map(function (s, i) {
       var a = R.angles[s.angle] || {};
-      return '<tr><td class="cv-n">' + (i + 1) + '</td><td class="cv-nm">' + e(s.name) + '</td>' +
+      return '<tr><td class="cv-n">' + e(s.seat || (i + 1)) + '</td><td class="cv-nm">' + e(s.name) + '</td>' +
         '<td class="cv-sec">' + e(a.h || '') + '</td></tr>';
     }).join('');
     function row(x, y) {

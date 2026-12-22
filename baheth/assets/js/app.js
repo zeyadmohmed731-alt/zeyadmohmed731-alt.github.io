@@ -246,6 +246,7 @@
       '<div class="list">' + state.students.map(function (s, i) {
         return '<div class="stu"><div class="n">' + (i + 1) + '</div><div class="body">' +
           '<input data-bind="students.' + i + '.name" value="' + esc(s.name) + '" placeholder="اسم الطالب ' + (i + 1) + '">' +
+          '<input class="seat" data-bind="students.' + i + '.seat" inputmode="numeric" value="' + esc(s.seat || (i + 1)) + '" placeholder="رقم الجلوس">' +
           '<select data-bind="students.' + i + '.angle">' + opts(s.angle) + '</select>' +
           '</div></div>';
       }).join('') + '</div>' +
@@ -272,10 +273,12 @@
       '<h2>البحث جاهز</h2>' +
       '<p>غلاف وفهرس ومقدمة وإطار نظري ودراسات سابقة وقسم لكل طالب ومصادر وسجل مساهمة. اضغط «طباعة / PDF» وحوّله لملف من متصفح الموبايل.</p></div>' +
       '<div class="res-actions">' +
-        '<button class="btn primary" data-act="print">طباعة / PDF</button>' +
-        '<button class="btn" data-act="json">تنزيل البيانات JSON</button>' +
-        '<button class="btn" data-act="zoom">تكبير / تصغير</button>' +
+        '<button class="btn primary" data-act="print">حفظ PDF كامل</button>' +
+        '<button class="btn" data-act="fillmode">تعبئة الجداول</button>' +
+        '<button class="btn" data-act="clearall">مسح كل الخانات</button>' +
         '<button class="btn" data-act="edit">تعديل البيانات</button>' +
+        '<button class="btn" data-act="review">المراجعة والتسليم</button>' +
+        '<button class="btn" data-act="newteam">فريق جديد</button>' +
       '</div>' +
       '<div class="sheets" id="sheets">' + html + '</div>' +
       '<div class="notice hint-print" style="margin-top:16px">على الكمبيوتر: اختار «Save as PDF»، حجم الورق A4، والهوامش None. الجداول الفاضية هي خانة النتائج بتاعتكم — بتتملى من بياناتكم.</div>';
@@ -286,7 +289,10 @@
     screen.className = 'screen' + (state.step === 'hero' ? '' : ' pad-top');
     screen.innerHTML = (map[state.step] || vHero)();
     paintBar();
-    if (state.step === 'result') fitSheets();
+    if (state.step === 'result') {
+      fitSheets();
+      if (window.FILL) { window.FILL.enhance(screen, state.project, state.team.variant); window.FILL.attachSessions(); }
+    }
   }
 
   function fitSheets() {
@@ -337,6 +343,15 @@
     else if (act === 'home') { home(); }
     else if (act === 'edit') { go('team'); }
     else if (act === 'print') { window.print(); }
+    else if (act === 'fillmode') { if (window.FILL) window.FILL.open(state.project, state.team.variant); }
+    else if (act === 'closefill') { if (window.FILL) window.FILL.close(); }
+    else if (act === 'clearall') {
+      if (window.confirm('هل تمسح كل الأرقام اللي كتبتوها في جداول البحث ده؟')) { if (window.FILL) window.FILL.clearAll(); }
+    }
+    else if (act === 'review') { location.href = 'submit.html'; }
+    else if (act === 'newteam') {
+      if (window.confirm('فريق جديد؟ ده هيمسح بيانات الفريق وكل الأرقام من المتصفح.')) { if (window.FILL) window.FILL.resetTeam(); }
+    }
     else if (act === 'json') { downloadJSON(); }
     else if (act === 'zoom') { $('#sheets').classList.toggle('zoom'); fitSheets(); }
   });
@@ -407,9 +422,12 @@
     if (demo === 'form' || demo === 'result' || demo === 'form-ar') state.step = 'result';
   }
   try { window.__seedExtra = ''; } catch (e) { window.__seedExtra = ''; }
+  var __autoPrint = q.get('print') === '1';
   function boot() {
+    if (__autoPrint && state.project) state.step = 'result';
     render();
     window.__state = state;
+    if (__autoPrint && state.step === 'result') setTimeout(function () { window.print(); }, 900);
   }
   /* القياس لازم يحصل بعد تحميل الخط، وإلا الصفحات تطلع ناقصة */
   if (document.fonts && document.fonts.ready) {

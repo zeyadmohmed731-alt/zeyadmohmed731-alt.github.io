@@ -266,3 +266,32 @@ a{color:var(--acc2)}
     break-after:page;page-break-after:always}
   .sheet:last-child{break-after:auto;page-break-after:auto}
 }
+
+/* ---- تعبئة جداول النتائج + تصدير PDF ---- */
+.cell{width:100%;border:0;background:transparent;font:inherit;color:inherit;text-align:center;padding:3px 2px;min-height:24px;box-sizing:border-box}
+.fillcell{background:#fffdf3}
+.fillcell .cell{border-bottom:1px dashed #d9c99b}
+.tbl-clear{display:block;margin:0 0 4px auto;font:inherit;font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid #d9c99b;background:#fff8e6;color:#6b5a2a}
+.fill-panel{position:fixed;inset:0;z-index:60;background:#fbf7ee;display:flex;flex-direction:column}
+.fill-panel[hidden]{display:none}
+.fp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:#1F4E79;color:#fff;position:sticky;top:0}
+.fp-body{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:18px}
+.fp-tbl table{width:100%;border-collapse:collapse;font-size:15px}
+.fp-tbl caption{font-weight:700;margin-bottom:6px;text-align:right}
+.fp-tbl th,.fp-tbl td{border:1px solid #c9b98a;padding:4px;text-align:center}
+.fp-tbl th{background:#eef2f7}
+.fp-tbl .cell{border:0;background:#fff;border-radius:4px;font-size:15px}
+.fp-empty{padding:20px;text-align:center;color:#6b5a2a}
+body.fp-open{overflow:hidden}
+.stu .seat{max-width:110px}
+@media print{
+  .fillcell{background:transparent!important}
+  .fillcell .cell{border:0!important;padding:0!important}
+  .tbl-clear,.fill-panel{display:none!important}
+}
+/* وضوح الجداول داخل لوحة التعبئة */
+.fp-tbl table caption{color:#123;font-weight:700}
+.fp-tbl table th{color:#123!important;background:#eef2f7!important}
+.fp-tbl table td{color:#111!important}
+.fp-tbl table td.rw{color:#111!important;font-weight:600}
+.fp-tbl input.cell{color:#111!important;background:#fff!important}
