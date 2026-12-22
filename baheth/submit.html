@@ -55,10 +55,11 @@
 </div>
 
 <script src="data/projects.js"></script>
-<script src="data/research.js"></script>
+<script src="data/research/_core.js"></script>
+<script src="data/research/manifest.js"></script>
 <script src="assets/js/doc.js"></script>
 <script>
-(function () {
+function bootChecks() {
   var STATE_KEY='bk_state_v1', CELLS_KEY='bk_cells_v1', SESS_KEY='bk_sessions_v1', BLANK_KEY='bk_blanks_v1';
   var DATES=['2026-12-08','2026-12-22','2027-01-11','2027-02-10','2027-02-22','2027-03-16'];
   function j(k,d){ try { return JSON.parse(localStorage.getItem(k)||'null')||d; } catch(e){ return d; } }
@@ -176,6 +177,24 @@
     if(!confirm('هيتم فتح نافذة الطباعة. اختار «Save as PDF» وحجم الورق A4 والهوامش None. نكمل؟')) return;
     location.href='index.html?print=1';
   });
+}
+
+(function () {
+  var st = null;
+  try { st = JSON.parse(localStorage.getItem('bk_state_v1') || 'null'); } catch (e) {}
+  var pid = st && st.project;
+  if (pid && !((window.RESEARCH || {})[pid])) {
+    var file = (window.RESEARCH_MANIFEST || {})[pid];
+    if (file) {
+      var sc = document.createElement('script');
+      sc.src = 'data/' + file;
+      sc.onload = bootChecks;
+      sc.onerror = function () {
+        document.getElementById('checks').innerHTML = '<div class="chk-row"><div class="chk-ic no">✗</div><div class="chk-tx"><b>مش قدرنا نحمّل البحث</b><span>اتأكد من النت وجرّب تحدّث الصفحة.</span></div></div>';
+      };
+      document.head.appendChild(sc);
+    } else { bootChecks(); }
+  } else { bootChecks(); }
 })();
 </script>
 </body>

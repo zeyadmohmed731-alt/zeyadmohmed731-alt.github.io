@@ -50,6 +50,24 @@
     return s.projects.find(function (p) { return p.id === state.project; });
   }
 
+
+  /* ---------- تحميل ملف مشروع واحد عند فتحه ---------- */
+  var __chunkLoaded = {};
+  function loadProject(pid) {
+    return new Promise(function (resolve, reject) {
+      if ((window.RESEARCH || {})[pid]) return resolve(true);
+      var file = (window.RESEARCH_MANIFEST || {})[pid];
+      if (!file) return reject(new Error('no chunk for ' + pid));
+      if (__chunkLoaded[file]) return resolve(true);
+      var sc = document.createElement('script');
+      sc.src = 'data/' + file;
+      sc.async = true;
+      sc.onload = function () { __chunkLoaded[file] = 1; resolve(true); };
+      sc.onerror = function () { reject(new Error('failed ' + file)); };
+      document.head.appendChild(sc);
+    });
+  }
+
   /* ---------- state ---------- */
   function blank() {
     return {
@@ -285,6 +303,20 @@
   }
 
   function render() {
+    if (state.step === 'result' && state.project && !((window.RESEARCH || {})[state.project])) {
+      paintBar();
+      screen.className = 'screen pad-top';
+      screen.innerHTML = '<div class="head"><div class="kicker">البحث</div><h2>بيتم تحميل البحث…</h2>' +
+        '<p>بننزّل ملف المشروع ده بس، عشان الصفحة تفتح بسرعة على الموبايل.</p></div>';
+      loadProject(state.project).then(function () {
+        if ((window.RESEARCH || {})[state.project]) render();
+        else throw new Error('chunk did not register');
+      }).catch(function () {
+        screen.innerHTML = '<div class="head"><h2>مش قدرنا نحمّل البحث</h2>' +
+          '<p>اتأكد إن النت شغال وجرّب تحدّث الصفحة.</p></div>';
+      });
+      return;
+    }
     var map = { hero: vHero, track: vTrack, spec: vSpec, subject: vSubject, project: vProject, team: vTeam, students: vStudents, result: vResult };
     screen.className = 'screen' + (state.step === 'hero' ? '' : ' pad-top');
     screen.innerHTML = (map[state.step] || vHero)();
