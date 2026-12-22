@@ -94,12 +94,23 @@
     window.scrollTo(0, 0);
   }
   function back() {
+    if (EDIT) { leaveEdit(); return; }
     var prev = history_.pop();
     if (!prev) prev = 'hero';
     state.step = prev; save(); render(); window.scrollTo(0, 0);
   }
   function home() {
-    history_ = []; state = blank(); save(); render(); window.scrollTo(0, 0);
+    history_ = []; state = blank(); render(); save(); window.scrollTo(0, 0);
+  }
+
+  /* ---------- وضع التعديل السريع ---------- */
+  var EDIT = null, EDIT_FROM = null;
+  function startEdit(which) { EDIT = which; EDIT_FROM = null; go(which); }
+  function leaveEdit() {
+    var from = EDIT_FROM;
+    EDIT = null; EDIT_FROM = null;
+    if (from === 'submit') { location.href = 'submit.html'; return; }
+    if (state.project && project()) { go('result'); } else { go('project'); }
   }
 
   function paintBar() {
@@ -109,7 +120,7 @@
     dotsEl.innerHTML = STEPS.map(function (s, k) {
       return '<i class="' + (k <= i ? 'on' : '') + '"></i>';
     }).join('');
-    labelEl.textContent = 'خطوة ' + (i + 1) + ' من ' + STEPS.length + ' · ' + STEPS[i].label;
+    labelEl.textContent = (EDIT ? 'تعديل · ' : 'خطوة ' + (i + 1) + ' من ' + STEPS.length + ' · ') + STEPS[i].label;
   }
 
   /* ---------- screens ---------- */
@@ -210,7 +221,7 @@
   function vTeam() {
     var p = project(), sj = subject();
     var tm = state.team;
-    return '<div class="head"><div class="kicker">الخطوة 5</div>' +
+    return '<div class="head"><div class="kicker">' + (EDIT === 'team' ? 'تعديل بيانات الفريق' : 'الخطوة 5') + '</div>' +
       '<h2>بيانات الفريق</h2>' +
       '<p>دي البيانات اللي بتتكتب مرة واحدة لكل الفريق في أول صفحة من الورقة.</p></div>' +
       '<div class="sum"><b><i>المادة</i>' + esc(sj.name) + '</b><b><i>المشروع</i>' + esc(p.title) + '</b></div>' +
@@ -236,8 +247,12 @@
           '<div class="hint">لو زوّدت العدد هتظهر خانة طالب جديدة في الخطوة اللي بعدها.</div>' +
         '</div>' +
       '</div>' +
-      '<div class="actions"><button class="btn" data-act="back">رجوع</button>' +
-      '<button class="btn primary" data-act="toStudents">الطلاب</button></div>';
+      (EDIT === 'team'
+        ? '<div class="notice">بتعدّل بيانات فريق محفوظ. كل تغيير بيتحفظ أول ما تكتبه، ودوس «حفظ والرجوع» ترجع للبحث.</div>' +
+          '<div class="actions"><button class="btn" data-act="back">رجوع</button>' +
+          '<button class="btn primary" data-act="saveTeam">حفظ والرجوع</button></div>'
+        : '<div class="actions"><button class="btn" data-act="back">رجوع</button>' +
+          '<button class="btn primary" data-act="toStudents">الطلاب</button></div>');
   }
 
   function fld(bind, label, ph, val, type) {
@@ -258,7 +273,7 @@
         return '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>السؤال ' + (i + 1) + ' · ' + esc(a.label) + '</option>';
       }).join('');
     };
-    return '<div class="head"><div class="kicker">الخطوة 6</div>' +
+    return '<div class="head"><div class="kicker">' + (EDIT === 'students' ? 'تعديل الطلاب والأسئلة' : 'الخطوة 6') + '</div>' +
       '<h2>الطلاب والأسئلة الفرعية</h2>' +
       '<p>كل طالب بياخد سؤال فرعي واحد من الخمسة. حاولوا متكرروش نفس السؤال.</p></div>' +
       '<div class="list">' + state.students.map(function (s, i) {
@@ -270,8 +285,12 @@
       }).join('') + '</div>' +
       '<div class="notice"><b>الأسئلة الفرعية للمشروع:</b><br>' +
         ANG.map(function (a, i) { return (i + 1) + '. ' + esc(a.q); }).join('<br>') + '</div>' +
-      '<div class="actions"><button class="btn" data-act="back">رجوع</button>' +
-      '<button class="btn primary" data-act="finish">طلّع الورقة</button></div>';
+      (EDIT === 'students'
+        ? '<div class="notice">بتعدّل أسماء الطلاب والأسئلة الفرعية. كل تغيير بيتحفظ أول ما تكتبه، ودوس «حفظ والرجوع» ترجع للبحث.</div>' +
+          '<div class="actions"><button class="btn" data-act="back">رجوع</button>' +
+          '<button class="btn primary" data-act="saveStudents">حفظ والرجوع</button></div>'
+        : '<div class="actions"><button class="btn" data-act="back">رجوع</button>' +
+          '<button class="btn primary" data-act="finish">طلّع الورقة</button></div>');
   }
 
   function vResult() {
@@ -294,7 +313,8 @@
         '<button class="btn primary" data-act="print">حفظ PDF كامل</button>' +
         '<button class="btn" data-act="fillmode">تعبئة الجداول</button>' +
         '<button class="btn" data-act="clearall">مسح كل الخانات</button>' +
-        '<button class="btn" data-act="edit">تعديل البيانات</button>' +
+        '<button class="btn" data-act="edit">تعديل بيانات الفريق</button>' +
+        '<button class="btn" data-act="editStudents">تعديل الطلاب والأسئلة</button>' +
         '<button class="btn" data-act="review">المراجعة والتسليم</button>' +
         '<button class="btn" data-act="newteam">فريق جديد</button>' +
       '</div>' +
@@ -377,7 +397,9 @@
     }
     else if (act === 'back') { back(); }
     else if (act === 'home') { home(); }
-    else if (act === 'edit') { go('team'); }
+    else if (act === 'edit') { startEdit('team'); }
+    else if (act === 'editStudents') { startEdit('students'); }
+    else if (act === 'saveTeam' || act === 'saveStudents') { leaveEdit(); }
     else if (act === 'print') { window.print(); }
     else if (act === 'fillmode') { if (window.FILL) window.FILL.open(state.project, state.team.variant); }
     else if (act === 'closefill') { if (window.FILL) window.FILL.close(); }
@@ -456,6 +478,12 @@
     if (q.get('v')) state.team.variant = parseInt(q.get('v'), 10) || 1;
     if (q.get('n')) state.students = state.students.slice(0, parseInt(q.get('n'), 10) || 4);
     if (demo === 'form' || demo === 'result' || demo === 'form-ar') state.step = 'result';
+  }
+  var editParam = q.get('edit');
+  if ((editParam === 'team' || editParam === 'students') && state.project && project()) {
+    EDIT = editParam;
+    EDIT_FROM = q.get('from') === 'submit' ? 'submit' : null;
+    state.step = editParam;
   }
   try { window.__seedExtra = ''; } catch (e) { window.__seedExtra = ''; }
   var __autoPrint = q.get('print') === '1';
