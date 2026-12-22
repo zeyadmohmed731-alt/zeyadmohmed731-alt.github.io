@@ -2,7 +2,7 @@
 """يحوّل data/*.json إلى ملفات JS تشتغل من index.html مباشرة (file://) من غير سيرفر.
 
 - data/projects.js : فهرس المشاريع (خفيف) — أول حاجة الموقع محتاجها.
-- data/research/_core.js : الافتراضات والبلوكات المشتركة لكل مادة.
+- data/research/core.js : الافتراضات والبلوكات المشتركة لكل مادة.
 - data/research/<subject>.js : ملفات مشاريع مادة واحدة، بتتحمّل لما تُفتح مادة/مشروع.
 - data/research/manifest.js : خريطة مشروع → مادة، عشان المحمّل يعرف يجيب أي ملف.
 
@@ -27,7 +27,7 @@ write(D / "projects.js", "PROJECTS", json.dumps(projects, ensure_ascii=False),
       "/* ملف بيانات — متولّد من projects.json. عدّل الـJSON وشغّل tools/build-data.py */\n")
 
 core = {k: research[k] for k in ("_defaults", "_shared") if k in research}
-write(RD / "_core.js", "RESEARCH", json.dumps(core, ensure_ascii=False),
+write(RD / "core.js", "RESEARCH", json.dumps(core, ensure_ascii=False),
       "/* مشترك: افتراضات كل مادة وبلوكاتها. متولّد من research.json */\n")
 
 # subject key for every project id (from the catalogue)
